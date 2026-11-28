@@ -39,9 +39,14 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
+  width: 100%;
+  max-width: 100%;
   background-color: var(--bg-deep);
   background-image:
     radial-gradient(circle at 12% 38%, rgba(147, 51, 234, 0.14), transparent 38%),
@@ -53,6 +58,19 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Prevent any grid or flex child from overflowing mobile viewport */
+.hero-layout > *,
+.services-grid-4 > *,
+.stats-glass-strip > *,
+.mlbb-spotlight-card > *,
+.showcase-grid-3 > *,
+.guides-detail-grid > *,
+.contact-glass-grid > *,
+.footer-cols > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 a {
@@ -1231,7 +1249,136 @@ button, input, select, textarea {
 
 @media (max-width: 640px) {
   .container {
-    width: calc(100% - 32px);
+    width: 100%;
+    padding: 0 16px;
+  }
+
+  .site-header {
+    padding: 12px 0;
+  }
+
+  .navbar {
+    gap: 8px;
+  }
+
+  .brand-logo-wrap {
+    gap: 8px;
+  }
+
+  .brand-emblem {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .brand-title strong {
+    font-size: 0.94rem;
+  }
+
+  .brand-title span {
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  /* Hide top search circle button on small phones since big search bar is right below hero */
+  #quickSearchBtn {
+    display: none;
+  }
+
+  .nav-actions .btn-white-pill {
+    padding: 8px 12px;
+    font-size: 0.74rem;
+    gap: 4px;
+  }
+
+  .mobile-menu-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+  }
+
+  .hero-scene {
+    min-height: auto;
+    padding-bottom: 68px;
+    background-position: 68% center;
+    background-image:
+      linear-gradient(180deg, rgba(13, 9, 26, 0.82) 0%, rgba(19, 14, 38, 0.65) 55%, #0e0a1c 100%),
+      url('assets/hero-bg.jpg');
+    overflow: hidden;
+  }
+
+  .hero-body {
+    padding: 28px 0 20px;
+  }
+
+  .hero-badge-pill {
+    font-size: 0.64rem;
+    letter-spacing: 0.11em;
+    padding: 6px 12px;
+    margin-bottom: 16px;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .hero-headline {
+    font-size: clamp(1.9rem, 8.2vw, 2.45rem);
+    line-height: 1.08;
+    margin-bottom: 16px;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .hero-subtext {
+    font-size: 0.94rem;
+    margin-bottom: 22px;
+  }
+
+  .hero-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .hero-cta-row .btn-white-pill,
+  .hero-cta-row .btn-glass-pill {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .search-overlap-wrap {
+    margin-top: -36px;
+    margin-bottom: 42px;
+  }
+
+  .glass-search-bar {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 20px;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .search-input {
+    font-size: 0.86rem;
+  }
+
+  .search-select-pill {
+    width: 100%;
+    text-align: center;
+    padding: 10px 14px;
+  }
+
+  .section-block {
+    padding: 36px 0;
+  }
+
+  .section-main-title {
+    font-size: 1.75rem;
   }
 
   .services-grid-4,
@@ -1243,10 +1390,16 @@ button, input, select, textarea {
     grid-template-columns: 1fr;
   }
 
+  .stats-glass-strip {
+    padding: 20px;
+    gap: 16px;
+  }
+
   .stat-col {
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     padding-bottom: 14px;
+    padding-right: 0;
   }
 
   .stat-col:last-child {
@@ -1254,18 +1407,23 @@ button, input, select, textarea {
     padding-bottom: 0;
   }
 
-  .glass-search-bar {
-    flex-direction: column;
-    border-radius: 22px;
-    padding: 14px;
+  .mlbb-spotlight-card {
+    padding: 18px;
+    gap: 20px;
   }
 
-  .search-select-pill {
-    width: 100%;
-    text-align: center;
+  .mlbb-info-col h3 {
+    font-size: 1.55rem;
   }
 
   .portal-cta-banner {
-    padding: 32px 24px;
+    padding: 28px 20px;
+    min-height: auto;
+  }
+
+  .contact-glass-box {
+    padding: 20px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 }
