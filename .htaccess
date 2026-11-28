@@ -1,0 +1,50 @@
+# ==============================================================================
+# YİNARKTİVE STUDİOS - Apache .htaccess Yapılandırması
+# Domain: yinarktivestudios.com.tr
+# Turkticaret.net cPanel / Plesk Hosting ile %100 Uyumlu
+# ==============================================================================
+
+RewriteEngine On
+
+# 1. HTTPS Yönlendirmesi (SSL Zorunlu Kılma)
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 2. WWW'den Ana Adrese (Apex Domain) Yönlendirme
+# www.yinarktivestudios.com.tr -> https://yinarktivestudios.com.tr
+RewriteCond %{HTTP_HOST} ^www\.yinarktivestudios\.com\.tr$ [NC]
+RewriteRule ^(.*)$ https://yinarktivestudios.com.tr/$1 [L,R=301]
+
+# 3. Güvenlik Başlıkları (Security Headers)
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# 4. MIME Tipleri (SVG, WebP, Woff2)
+<IfModule mod_mime.c>
+    AddType image/svg+xml .svg .svgz
+    AddEncoding gzip .svgz
+    AddType application/json .json
+    AddType text/xml .xml
+</IfModule>
+
+# 5. Tarayıcı Önbellekleme (Browser Caching - Hızlı Yükleme)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+    ExpiresByType text/html "access plus 1 hour"
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+</IfModule>
+
+# 6. GZIP Sıkıştırma (Mod Deflate)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+</IfModule>
