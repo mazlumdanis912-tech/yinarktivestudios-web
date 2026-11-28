@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="phoneFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="screenBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#040812"/>
+      <stop offset="100%" stop-color="#081022"/>
+    </linearGradient>
+    <linearGradient id="goldAcc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFD700"/>
+      <stop offset="100%" stop-color="#FFA500"/>
+    </linearGradient>
+    <linearGradient id="cyanAcc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F0FF"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="25" stdDeviation="25" flood-color="#00F0FF" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- Background Glow Backdrop -->
+  <rect width="800" height="600" fill="#060C1B" rx="24"/>
+  <circle cx="400" cy="300" r="220" fill="#00F0FF" opacity="0.04" filter="blur(60px)"/>
+  <circle cx="580" cy="380" r="180" fill="#F59E0B" opacity="0.05" filter="blur(50px)"/>
+
+  <!-- Phone Mockup Container Centered -->
+  <g transform="translate(260, 40)" filter="url(#shadow)">
+    <!-- Phone Outer Body -->
+    <rect width="280" height="520" rx="38" fill="url(#phoneFrame)" stroke="#334155" stroke-width="3"/>
+    
+    <!-- Screen Bezel -->
+    <rect x="8" y="8" width="264" height="504" rx="30" fill="url(#screenBg)"/>
+    
+    <!-- Speaker & Camera Dynamic Island -->
+    <rect x="95" y="16" width="90" height="18" rx="9" fill="#0F172A"/>
+    <circle cx="165" cy="25" r="3.5" fill="#1E293B"/>
+
+    <!-- App Header UI -->
+    <g transform="translate(24, 46)">
+      <!-- Mini App Icon -->
+      <rect width="28" height="28" rx="7" fill="url(#goldAcc)"/>
+      <text x="14" y="19" font-family="sans-serif" font-weight="900" font-size="14" fill="#000" text-anchor="middle">M</text>
+      <text x="36" y="20" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="14" fill="#FFD700">MLBB HUB</text>
+      
+      <!-- Live Status Pill -->
+      <rect x="156" y="4" width="76" height="20" rx="10" fill="rgba(16, 185, 129, 0.15)" stroke="#10B981" stroke-width="1"/>
+      <circle cx="167" cy="14" r="3.5" fill="#10B981"/>
+      <text x="175" y="18" font-family="sans-serif" font-weight="700" font-size="9" fill="#10B981">KAPALI TEST</text>
+    </g>
+
+    <!-- Hero Card Mockup inside Screen -->
+    <g transform="translate(20, 88)">
+      <rect width="240" height="96" rx="14" fill="#0F172A" stroke="#1E293B" stroke-width="1"/>
+      <rect x="12" y="12" width="46" height="46" rx="10" fill="rgba(0, 240, 255, 0.15)" stroke="#00F0FF" stroke-width="1"/>
+      <text x="35" y="39" font-family="sans-serif" font-weight="900" font-size="18" fill="#00F0FF" text-anchor="middle">⚔</text>
+      <text x="68" y="28" font-family="sans-serif" font-weight="700" font-size="13" fill="#F8FAFC">133 Kahraman Pro Build</text>
+      <text x="68" y="44" font-family="sans-serif" font-size="10" fill="#94A3B8">Season 35/36 Güncel Espor Metası</text>
+      
+      <rect x="12" y="66" width="70" height="18" rx="6" fill="#1E293B"/>
+      <text x="47" y="79" font-family="sans-serif" font-size="9" font-weight="600" fill="#38BDF8" text-anchor="middle">Meta Dizilim</text>
+      <rect x="88" y="66" width="70" height="18" rx="6" fill="#1E293B"/>
+      <text x="123" y="79" font-family="sans-serif" font-size="9" font-weight="600" fill="#F59E0B" text-anchor="middle">Eşya Rehberi</text>
+    </g>
+
+    <!-- Social Community Feed Mockup -->
+    <g transform="translate(20, 196)">
+      <rect width="240" height="110" rx="14" fill="#0F172A" stroke="#1E293B" stroke-width="1"/>
+      <circle cx="28" cy="28" r="14" fill="#3B82F6"/>
+      <text x="28" y="32" font-family="sans-serif" font-weight="700" font-size="10" fill="#FFFFFF" text-anchor="middle">Y</text>
+      <text x="50" y="24" font-family="sans-serif" font-weight="700" font-size="11" fill="#F8FAFC">Topluluk Öne Çıkanlar</text>
+      <text x="50" y="38" font-family="sans-serif" font-size="9" fill="#64748B">Highlight &amp; Tartışma Akışı</text>
+
+      <rect x="12" y="52" width="216" height="46" rx="8" fill="#070E1E"/>
+      <text x="22" y="70" font-family="sans-serif" font-size="10" fill="#CBD5E1">En iyi kombo ve anları paylaş,</text>
+      <text x="22" y="85" font-family="sans-serif" font-size="10" fill="#38BDF8">toplulukla birlikte seviye atla!</text>
+    </g>
+
+    <!-- Build Status & Actions -->
+    <g transform="translate(20, 318)">
+      <rect width="240" height="135" rx="14" fill="rgba(15, 23, 42, 0.95)" stroke="#00F0FF" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="120" y="32" font-family="sans-serif" font-weight="800" font-size="13" fill="#FFFFFF" text-anchor="middle">Google Play Kapalı Test</text>
+      <text x="120" y="48" font-family="sans-serif" font-size="10" fill="#94A3B8" text-anchor="middle">İlk 12+ Oyuncu Test Ediyor</text>
+
+      <!-- Mock Button -->
+      <rect x="24" y="64" width="192" height="36" rx="10" fill="url(#cyanAcc)"/>
+      <text x="120" y="86" font-family="sans-serif" font-weight="800" font-size="12" fill="#000000" text-anchor="middle">▶ Test Bağlantısını Aç</text>
+
+      <text x="120" y="118" font-family="sans-serif" font-size="9" fill="#64748B" text-anchor="middle">com.mlbbhub.app • v1.0.8</text>
+    </g>
+
+    <!-- Bottom Nav Bar Mockup -->
+    <g transform="translate(18, 465)">
+      <rect width="244" height="38" rx="19" fill="#0B132B" stroke="#1E293B" stroke-width="1"/>
+      <circle cx="45" cy="19" r="6" fill="#00F0FF"/>
+      <circle cx="95" cy="19" r="6" fill="#475569"/>
+      <circle cx="145" cy="19" r="6" fill="#475569"/>
+      <circle cx="195" cy="19" r="6" fill="#475569"/>
+    </g>
+  </g>
+
+  <!-- Left Highlights Card floating -->
+  <g transform="translate(35, 180)">
+    <rect width="195" height="110" rx="16" fill="rgba(15, 23, 42, 0.85)" stroke="#1E293B" stroke-width="1.5"/>
+    <text x="20" y="32" font-family="sans-serif" font-weight="800" font-size="12" fill="#00F0FF">MODERN MİMARİ</text>
+    <text x="20" y="55" font-family="sans-serif" font-weight="600" font-size="14" fill="#FFFFFF">React Native &amp; Expo</text>
+    <text x="20" y="74" font-family="sans-serif" font-size="11" fill="#94A3B8">Supabase Auth &amp; DB</text>
+    <text x="20" y="92" font-family="sans-serif" font-size="10" fill="#10B981">✓ Sıfır Kilitlenme Hedefi</text>
+  </g>
+
+  <!-- Right Highlights Card floating -->
+  <g transform="translate(570, 310)">
+    <rect width="195" height="110" rx="16" fill="rgba(15, 23, 42, 0.85)" stroke="#1E293B" stroke-width="1.5"/>
+    <text x="20" y="32" font-family="sans-serif" font-weight="800" font-size="12" fill="#F59E0B">GELİR &amp; PERFORMANS</text>
+    <text x="20" y="55" font-family="sans-serif" font-weight="600" font-size="14" fill="#FFFFFF">Google AdMob</text>
+    <text x="20" y="74" font-family="sans-serif" font-size="11" fill="#94A3B8">Resilient Banner Entegrasyonu</text>
+    <text x="20" y="92" font-family="sans-serif" font-size="10" fill="#38BDF8">✓ Test Korumalı Altyapı</text>
+  </g>
+</svg>
