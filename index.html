@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta name="theme-color" content="#0b0816">
+
+  <!-- SEO & Sayfa Başlığı -->
+  <title>YİNARKTİVE STUDİOS — Fikirleri Deneyimlere Dönüştürüyoruz | Mobil Oyun &amp; Uygulama Stüdyosu</title>
+  <meta name="description" content="YİNARKTİVE STUDİOS — mobil uygulama ve oyun geliştirme rehberleri, mobil oyun gündemi, yayınlama süreçleri, gelir modelleri ve ilk uygulamamız MLBB Hub.">
+  <meta name="keywords" content="Yinarktive Studios, MLBB Hub, mobil oyun geliştirme, Unity, Godot, Unreal, Flutter, Kotlin, Swift, Dart, C#, Google Play kapalı test">
+  <meta name="author" content="YİNARKTİVE STUDİOS">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://yinarktivestudios.com.tr/">
+
+  <!-- Favicon & Resmi Marka Logosu -->
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+  <link rel="apple-touch-icon" href="assets/logo.jpg">
+
+  <!-- Open Graph / Sosyal Paylaşım Önizlemesi -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yinarktivestudios.com.tr/">
+  <meta property="og:title" content="YİNARKTİVE STUDİOS — Fikirleri Deneyimlere Dönüştürüyoruz">
+  <meta property="og:description" content="Mobil uygulama ve oyun geliştirme rehberleri, mobil oyun gündemi ve ilk projemiz MLBB Hub. Google Play testine katılın ve iş birliği fırsatlarını keşfedin.">
+  <meta property="og:image" content="https://yinarktivestudios.com.tr/assets/hero-bg.jpg">
+  <meta property="og:site_name" content="YİNARKTİVE STUDİOS">
+  <meta property="og:locale" content="tr_TR">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="YİNARKTİVE STUDİOS — Mobil Oyun &amp; Uygulama Stüdyosu">
+  <meta name="twitter:description" content="Fikirleri unutulmaz mobil deneyimlere dönüştürüyoruz. İlk projemiz MLBB Hub Google Play testinde!">
+  <meta name="twitter:image" content="https://yinarktivestudios.com.tr/assets/hero-bg.jpg">
+
+  <!-- Google Fonts: Plus Jakarta Sans + Caveat (El yazısı vurgu için) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stil Dosyası -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Schema.org Yapılandırılmış Veri -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://yinarktivestudios.com.tr/#organization",
+        "name": "YİNARKTİVE STUDİOS",
+        "url": "https://yinarktivestudios.com.tr/",
+        "logo": "https://yinarktivestudios.com.tr/assets/logo.jpg",
+        "email": "yinarktivestudios@gmail.com",
+        "description": "Mobil uygulama ve oyun geliştirme, tasarım, yayınlama ve büyüme üzerine odaklanan bağımsız oyun ve yazılım stüdyosu."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://yinarktivestudios.com.tr/#website",
+        "url": "https://yinarktivestudios.com.tr/",
+        "name": "YİNARKTİVE STUDİOS",
+        "publisher": {
+          "@id": "https://yinarktivestudios.com.tr/#organization"
+        },
+        "inLanguage": "tr-TR"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "MLBB Hub",
+        "operatingSystem": "Android",
+        "applicationCategory": "GameApplication",
+        "author": {
+          "@id": "https://yinarktivestudios.com.tr/#organization"
+        },
+        "downloadUrl": "https://play.google.com/apps/testing/com.mlbbhub.app",
+        "description": "YİNARKTİVE STUDİOS'un Mobile Legends: Bang Bang oyuncuları için geliştirdiği ilk mobil uygulaması."
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. 3B Sürreal Hero Sahnesi & Üst Menü
+       ======================================================================== -->
+  <div class="hero-scene" id="anasayfa">
+    <header class="site-header" id="siteHeader">
+      <div class="container navbar">
+        <a href="#anasayfa" class="brand-logo-wrap" aria-label="YİNARKTİVE STUDİOS Ana Sayfa">
+          <img src="assets/logo.jpg" alt="YİNARKTİVE STUDİOS Logosu" class="brand-emblem">
+          <div class="brand-title">
+            <strong>YİNARKTİVE</strong>
+            <span>STUDİOS</span>
+          </div>
+        </a>
+
+        <nav aria-label="Ana Menü">
+          <ul class="nav-links" id="navLinks">
+            <li><a href="#anasayfa" class="active">Ana Sayfa</a></li>
+            <li><a href="#alanlarimiz">Neler Yapıyoruz</a></li>
+            <li><a href="#projeler">Projeler</a></li>
+            <li><a href="#rehberler">Rehberler</a></li>
+            <li><a href="#gundem">Gündem &amp; Gelir</a></li>
+            <li><a href="#iletisim">İletişim</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="icon-circle-btn" id="quickSearchBtn" aria-label="Rehber Ara" title="Rehber ve Konu Ara">
+            🔍
+          </button>
+          <a href="mailto:yinarktivestudios@gmail.com?subject=Y%C4%B0NARKT%C4%B0VE%20STUD%C4%B0OS%20%C4%B0%C5%9F%20Birli%C4%9Fi%20ve%20Sponsorluk" class="btn-white-pill">
+            İş Birliği Teklifi <span>→</span>
+          </a>
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menüyü Aç/Kapat">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Ana İçerik -->
+    <div class="hero-body">
+      <div class="container hero-layout">
+        <div>
+          <div class="hero-badge-pill">
+            YARATICI &nbsp;•&nbsp; DİJİTAL &nbsp;•&nbsp; BAĞIMSIZ STÜDYO
+          </div>
+          <h1 class="hero-headline">
+            Fikirleri<br>
+            <span class="lavender-text">Unutulmaz</span><br>
+            <span class="lavender-text">Deneyimlere</span><br>
+            Dönüştürüyoruz.
+          </h1>
+          <p class="hero-subtext">
+            Mobil oyun ve uygulama geliştirenler için öğretici rehberler sunuyor, oyun dünyasından güncel analizler paylaşıyor ve kendi projelerimizi oyuncularla buluşturuyoruz.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#projeler" class="btn-white-pill">
+              Projelerimizi Keşfet <span>→</span>
+            </a>
+            <a href="https://play.google.com/apps/testing/com.mlbbhub.app" target="_blank" rel="noopener noreferrer" class="btn-glass-pill">
+              <span class="play-badge">▶</span>
+              <span>Google Play Testine Katıl</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Sağ: El Yazısı Slogan & Dikey Adım Göstergesi (Create / Build / Grow & 01 02 03) -->
+        <div class="hero-right-accents" aria-hidden="true">
+          <div class="script-motto">
+            Üret<br>Öğren<br>Büyü
+          </div>
+          <div class="hero-step-rail">
+            <span>01</span>
+            <div class="rail-line"></div>
+            <span>02</span>
+            <div class="rail-line"></div>
+            <span>03</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. Yüzen Cam Arama & Hızlı Kategori Çubuğu (Hero Alt Geçişi)
+       ======================================================================== -->
+  <div class="container search-overlap-wrap">
+    <form class="glass-search-bar" id="heroSearchForm">
+      <div class="search-input-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="globalSearchInput"
+          class="search-input"
+          placeholder="Rehber, oyun motoru (Unity, Godot, Flutter), dil veya proje ara..."
+          aria-label="Rehber veya proje ara"
+        >
+      </div>
+      <select id="globalCategorySelect" class="search-select-pill" aria-label="Kategori Seçin">
+        <option value="all">2026 · Tüm Alanlar ▾</option>
+        <option value="design">Tasarım &amp; UI/UX</option>
+        <option value="tools">Motorlar &amp; Diller</option>
+        <option value="store">Yayınlama &amp; Test</option>
+        <option value="monetize">Gelir &amp; Büyüme</option>
+        <option value="bugs">Hata Çözümleri</option>
+      </select>
+    </form>
+  </div>
+
+  <main>
+    <!-- ======================================================================
+         3. Neler Yapıyoruz (What We Do — 4'lü 3B İkon Kartları + İstatistik Şeridi)
+         ====================================================================== -->
+    <section class="section-block" id="alanlarimiz">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow">UZMANLIK &amp; REHBER ALANLARIMIZ</span>
+            <h2 class="section-main-title">Neler <span class="lavender-text">Yapıyoruz</span></h2>
+          </div>
+          <p class="section-header-desc">
+            Yaratıcı oyun tasarımından güçlü yazılım mimarisine, mağaza yayınından gelir modellerine kadar fikirlerinizi hayata geçirmenize yardımcı oluyoruz.
+          </p>
+          <a href="#rehberler" class="btn-glass-pill">Tümünü Gör <span>→</span></a>
+        </div>
+
+        <!-- 4'lü 3B İkon Kartları -->
+        <div class="services-grid-4">
+          <!-- Kart 1: Oyun & Uygulama Tasarımı -->
+          <article class="service-3d-card" data-article="guide-design">
+            <div class="service-icon-frame">
+              <img src="assets/icon-design.jpg" alt="Oyun ve Uygulama Tasarımı 3B İkonu">
+            </div>
+            <div class="service-card-bottom">
+              <div>
+                <h3>Oyun &amp; Uygulama Tasarımı</h3>
+                <p>UI/UX, Oyun Döngüsü, Prototipleme, Mobil Arayüz</p>
+              </div>
+              <span class="card-arrow-circle">→</span>
+            </div>
+          </article>
+
+          <!-- Kart 2: Yayınlama & Mağaza Süreci -->
+          <article class="service-3d-card" data-article="guide-publishing">
+            <div class="service-icon-frame">
+              <img src="assets/icon-publish.jpg" alt="Yayınlama ve Mağaza Süreci 3B İkonu">
+            </div>
+            <div class="service-card-bottom">
+              <div>
+                <h3>Yayınlama &amp; Mağaza</h3>
+                <p>Google Play Kapalı Test, Mağaza Sayfası, Sürüm Yönetimi</p>
+              </div>
+              <span class="card-arrow-circle">→</span>
+            </div>
+          </article>
+
+          <!-- Kart 3: Motorlar & Yazılım Dilleri -->
+          <article class="service-3d-card" data-article="guide-systems">
+            <div class="service-icon-frame">
+              <img src="assets/icon-code.jpg" alt="Geliştirme Motorları ve Kodlama 3B İkonu">
+            </div>
+            <div class="service-card-bottom">
+              <div>
+                <h3>Motorlar &amp; Yazılım</h3>
+                <p>Unity, Godot, Unreal, Flutter &amp; Kotlin, Swift, Dart, C#</p>
+              </div>
+              <span class="card-arrow-circle">→</span>
+            </div>
+          </article>
+
+          <!-- Kart 4: Gelir, Büyüme & Gündem -->
+          <article class="service-3d-card" data-article="guide-growth">
+            <div class="service-icon-frame">
+              <img src="assets/icon-growth.jpg" alt="Gelir, Büyüme ve Mobil Gündem 3B İkonu">
+            </div>
+            <div class="service-card-bottom">
+              <div>
+                <h3>Gelir &amp; Büyüme</h3>
+                <p>Reklam, Uygulama İçi Satın Alma, Sponsorluk &amp; Analiz</p>
+              </div>
+              <span class="card-arrow-circle">→</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Geniş Cam Stüdyo Özeti Şeridi (Gerçekçi, Uydurma Sayı İçermeyen Şeffaf Göstergeler) -->
+        <div class="stats-glass-strip">
+          <div class="stat-col">
+            <div class="stat-neon-icon">🎮</div>
+            <div>
+              <strong>MLBB Hub</strong>
+              <span>İlk Resmi Uygulamamız</span>
+            </div>
+          </div>
+
+          <div class="stat-col">
+            <div class="stat-neon-icon">📂</div>
+            <div>
+              <strong>6+ Ana Konu</strong>
+              <span>Öğretici Geliştirici Rehberi</span>
+            </div>
+          </div>
+
+          <div class="stat-col">
+            <div class="stat-neon-icon">🏆</div>
+            <div>
+              <strong>4 Adımlı Süreç</strong>
+              <span>Tasarımdan Mağaza Yayınına</span>
+            </div>
+          </div>
+
+          <div class="stat-col">
+            <div class="stat-neon-icon">💜</div>
+            <div>
+              <strong>%100 Bağımsız</strong>
+              <span>Şeffaf &amp; Topluluk Odaklı</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. Öne Çıkan Projemiz (MLBB Hub) & Görsel Vitrin Kartları ("Recent Projects")
+         ====================================================================== -->
+    <section class="section-block" id="projeler">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow">İLK PROJEMİZ &amp; VİTRİN</span>
+            <h2 class="section-main-title">Projelerimiz ve <span class="lavender-text">Üretimlerimiz</span></h2>
+          </div>
+          <a href="https://play.google.com/apps/testing/com.mlbbhub.app" target="_blank" rel="noopener noreferrer" class="btn-glass-pill">
+            Google Play Test Sayfası <span>↗</span>
+          </a>
+        </div>
+
+        <!-- Öne Çıkan Gerçek Proje: MLBB Hub -->
+        <article class="mlbb-spotlight-card">
+          <div class="mlbb-visual-box">
+            <img src="assets/project-mlbbhub.jpg" alt="MLBB Hub 3B Konsept Vitrin Görseli">
+            <span class="visual-corner-icon" title="İlk Uygulamamız">✦</span>
+            <span class="visual-pill-tag">MLBB Hub · İlk Uygulamamız (3B Konsept Görseli)</span>
+          </div>
+
+          <div class="mlbb-info-col">
+            <span class="status-chip">● Google Play Test Programında</span>
+            <h3>MLBB Hub</h3>
+            <p>
+              <strong>MLBB Hub</strong>, YİNARKTİVE STUDİOS'un geliştirdiği ilk resmi mobil uygulamadır. Mobile Legends: Bang Bang oyuncuları için hazırladığımız uygulamamızı Google Play test bağlantısı üzerinden indirip deneyimleyebilir, geri bildirimlerinizle geliştirme sürecimize doğrudan katkıda bulunabilirsiniz.
+            </p>
+
+            <div class="screenshot-disclaimer">
+              📷 <strong>Şeffaf Görsel &amp; İçerik Alanı:</strong> Soldaki görsel stüdyomuzun özgün 3B konsept sunumudur (gerçek uygulama ekran görüntüsü yerine geçmez ve telifli oyun karakteri içermez). Gerçek cihaz ekran görüntülerini ve doğrulanmış yeni sürüm notlarını eklemek için <button type="button" data-article="mlbb-screenshots" style="background:none;border:none;color:var(--lavender-mid);font-weight:700;text-decoration:underline;cursor:pointer">vitrin rehberini açın ↗</button>.
+            </div>
+
+            <div class="hero-cta-row">
+              <a href="https://play.google.com/apps/testing/com.mlbbhub.app" target="_blank" rel="noopener noreferrer" class="btn-white-pill">
+                Google Play testine katıl <span>↗</span>
+              </a>
+              <a href="mailto:yinarktivestudios@gmail.com?subject=MLBB%20Hub%20Sponsorluk%20ve%20Geri%20Bildirim" class="btn-glass-pill">
+                Sponsorluk &amp; Geri Bildirim <span>✉</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Referans Tasarımdaki 3'lü Görsel Vitrin Kartları ("Recent Projects" Stilinde) -->
+        <div class="showcase-grid-3" id="gundem">
+          <!-- Görsel Kart 1: Oyun Motorları & Diller -->
+          <article class="showcase-photo-card" data-article="guide-systems">
+            <img src="assets/card-engines.jpg" alt="Oyun Motorları ve Geliştirme Ortamı">
+            <span class="visual-corner-icon">↗</span>
+            <span class="visual-pill-tag">Motorlar &amp; Yazılım Dilleri</span>
+          </article>
+
+          <!-- Görsel Kart 2: Yayınlama, Test & Hata Çözümleri -->
+          <article class="showcase-photo-card" data-article="guide-publishing">
+            <img src="assets/card-publishing.jpg" alt="Mağaza Yayınlama ve Test Süreci">
+            <span class="visual-corner-icon">↗</span>
+            <span class="visual-pill-tag">Mağaza Yayını &amp; Test Süreci</span>
+          </article>
+
+          <!-- Görsel Kart 3: Mobil Oyun Gündemi & Gelir -->
+          <article class="showcase-photo-card" data-article="news-retention">
+            <img src="assets/card-news.jpg" alt="Mobil Oyun Gündemi ve Strateji Analizleri">
+            <span class="visual-corner-icon">↗</span>
+            <span class="visual-pill-tag">Mobil Oyun Gündemi &amp; Analiz</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. Kapsamlı Rehber Kütüphanesi, Yayınlama, Gündem ve Gelir Modelleri
+         ====================================================================== -->
+    <section class="section-block" id="rehberler">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow">BİLGİ KÜTÜPHANESİ &amp; GÜNDEM</span>
+            <h2 class="section-main-title">Rehberler, Yayınlama &amp; <span class="lavender-text">Büyüme</span></h2>
+          </div>
+          <p class="section-header-desc">
+            İlgilendiğiniz alanı filtreleyin veya kartlara tıklayarak detaylı uygulama rehberlerini okuyun.
+          </p>
+        </div>
+
+        <!-- Filtre Sekmeleri -->
+        <div class="filter-pills-row" role="tablist">
+          <button type="button" class="filter-pill-btn active" data-filter="all">Tümü (9)</button>
+          <button type="button" class="filter-pill-btn" data-filter="design">Tasarım &amp; UI/UX</button>
+          <button type="button" class="filter-pill-btn" data-filter="tools">Motorlar &amp; Diller</button>
+          <button type="button" class="filter-pill-btn" data-filter="store">Yayınlama &amp; Mağaza</button>
+          <button type="button" class="filter-pill-btn" data-filter="bugs">Sık Yapılan Hatalar</button>
+          <button type="button" class="filter-pill-btn" data-filter="monetize">Gelir &amp; Büyüme</button>
+          <button type="button" class="filter-pill-btn" data-filter="news">Mobil Oyun Gündemi</button>
+        </div>
+
+        <div class="guides-detail-grid" id="guidesGrid">
+          <!-- 1 -->
+          <article class="guide-glass-card" data-category="tools" data-article="guide-systems">
+            <div>
+              <span class="guide-tag-badge">Geliştirme Araçları</span>
+              <h3>Unity, Godot, Unreal ve Flutter Seçimi</h3>
+              <p>Projenizin türüne, 2D/3D gereksinimlerine ve hedef cihaz performansına göre en doğru geliştirme motorunu seçme rehberi.</p>
+            </div>
+            <div>
+              <div class="chip-list">
+                <span>Unity</span><span>Godot</span><span>Unreal</span><span>Flutter</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#fff">Rehberi Oku →</span>
+            </div>
+          </article>
+
+          <!-- 2 -->
+          <article class="guide-glass-card" data-category="tools" data-article="guide-languages">
+            <div>
+              <span class="guide-tag-badge">Programlama Dilleri</span>
+              <h3>Kotlin, Swift, Dart ve C# Karşılaştırması</h3>
+              <p>Mobil oyun ve uygulama geliştirmede dil seçimi, bellek yönetimi, asenkron işlemler ve çapraz platform avantajları.</p>
+            </div>
+            <div>
+              <div class="chip-list">
+                <span>Kotlin</span><span>Swift</span><span>Dart</span><span>C#</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#fff">Rehberi Oku →</span>
+            </div>
+          </article>
+
+          <!-- 3 -->
+          <article class="guide-glass-card" data-category="design" data-article="guide-design">
+            <div>
+              <span class="guide-tag-badge">Tasarım &amp; Oynanış</span>
+              <h3>Oyun ve Uygulama Tasarımı Temelleri</h3>
+              <p>Kullanıcı deneyimi (UX), temel oyun döngüsü (core loop), küçük ekranlarda başparmak ergonomisi ve erişilebilir kontrast.</p>
+            </div>
+            <div>
+              <div class="chip-list">
+                <span>UI/UX</span><span>Core Loop</span><span>Prototipleme</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#fff">Rehberi Oku →</span>
+            </div>
+          </article>
+
+          <!-- 4 -->
+          <article class="guide-glass-card" data-category="store" data-article="guide-publishing">
+            <div>
+              <span class="guide-tag-badge">Yayınlama Süreci</span>
+              <h3>Test, Mağaza Sayfası ve Yayın Hazırlığı</h3>
+              <p>Google Play kapalı test aşaması, AAB paketleme, mağaza vitrini (ASO), veri güvenliği ve gizlilik politikası adımları.</p>
+            </div>
+            <div>
+              <div class="chip-list">
+                <span>Kapalı Test</span><span>Google Play</span><span>ASO</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#fff">Rehberi Oku →</span>
+            </div>
+          </article>
+
+          <!-- 5 -->
+          <article class="guide-glass-card" data-category="bugs" data-article="guide-errors">
+            <div>
+              <span class="guide-tag-badge">Sorun Giderme</span>
+              <h3>Sık Yapılan Hatalar ve Pratik Çözümleri</h3>
+              <p>Doğrulama kodu (OTP) gecikmeleri, reklam No-Fill kaybolmaları, manifest domain çakışmaları ve performans darboğazları.</p>
+            </div>
+            <div>
+              <div class="chip-list">
+                <span>OTP &amp; Auth</span><span>AdMob</span><span>Manifest</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#fff">Rehberi Oku →</span>
+            </div>
+          </article>
+
+          <!-- 6 -->
+          <article class="guide-glass-card" data-category="monetize" data-article="guide-growth">
+            <div>
+              <span class="guide-tag-badge">Gelir ve Büyüme</span>
+              <h3>Reklam, IAP, Sponsorluk ve İş Birliği</h3>
+              <p>Kullanıcıyı yormayan banner ve ödüllü reklam yerleşimleri, uygulama içi satın alma kurgusu ve marka sponsorlukları.</p>
+            </div>
+            <div>
+              <div class="chip-list">
+                <span>AdMob</span><span>IAP</span><span>Sponsorluk</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#fff">Rehberi Oku →</span>
+            </div>
+          </article>
+
+          <!-- 7 -->
+          <article class="guide-glass-card" data-category="news" data-article="news-retention">
+            <div>
+              <span class="guide-tag-badge">Mobil Oyun Gündemi</span>
+              <h3>Oyuncuyu Elde Tutan Mobil Deneyimler</h3>
+              <p>Güncel mobil oyun ekosisteminde topluluk etkileşimi, adil ilerleme hissi ve düzenli içerik güncellemelerinin önemi.</p>
+            </div>
+            <div>
+              <div class="chip-list">
+                <span>Analiz</span><span>Retention</span><span>Topluluk</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#fff">Analizi Oku →</span>
+            </div>
+          </article>
+
+          <!-- 8 -->
+          <article class="guide-glass-card" data-category="news" data-article="news-store-checklist">
+            <div>
+              <span class="guide-tag-badge">Mobil Oyun Gündemi</span>
+              <h3>Yayın Öncesi Mağaza Kontrol Listesi</h3>
+              <p>Yeni sürüm yüklerken sürüm kodu çakışmalarını önleme, derin bağlantı doğrulaması ve cihaz testleri.</p>
+            </div>
+            <div>
+              <div class="chip-list">
+                <span>Google Play</span><span>Sürüm Kontrolü</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#fff">Notları Oku →</span>
+            </div>
+          </article>
+
+          <!-- 9 -->
+          <article class="guide-glass-card" data-category="news" data-article="news-prototyping">
+            <div>
+              <span class="guide-tag-badge">Mobil Oyun Gündemi</span>
+              <h3>Yeni Bir Oyun Fikrini Hızlıca Prototiplemek</h3>
+              <p>Aylarca yan özellik geliştirmek yerine çekirdek oynanışı erken aşamada test kullanıcılarıyla doğrulama stratejisi.</p>
+            </div>
+            <div>
+              <div class="chip-list">
+                <span>Prototip</span><span>MVP</span><span>Indie</span>
+              </div>
+              <span style="font-size:0.84rem;font-weight:700;color:#fff">Yazıyı Oku →</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. Alt 3B Portal Çağrı Bandı ("Bring Your Vision to Life" Stilinde) & İletişim
+         ====================================================================== -->
+    <section class="section-block" id="iletisim">
+      <div class="container">
+        <!-- Panoramik 3B Portal Banner -->
+        <div class="portal-cta-banner">
+          <div class="portal-cta-content">
+            <span class="section-eyebrow">BİRLİKTE ÜRETELİM · SPONSORLUK &amp; İŞ BİRLİĞİ</span>
+            <h2>
+              Vizyonunuzu<br>
+              <span class="lavender-text">Hayata Geçirelim.</span>
+            </h2>
+            <p>
+              Sponsorluk, uygulama içi reklam, ürün tanıtımı ve ortak mobil oyun/uygulama projeleri için YİNARKTİVE STUDİOS ile doğrudan iletişime geçin.
+            </p>
+            <div class="hero-cta-row">
+              <a href="mailto:yinarktivestudios@gmail.com?subject=Y%C4%B0NARKT%C4%B0VE%20STUD%C4%B0OS%20Sponsorluk%20ve%20%C4%B0%C5%9F%20Birli%C4%9Fi%20Talebi&amp;body=Merhaba%20Y%C4%B0NARKT%C4%B0VE%20STUD%C4%B0OS%20Ekibi%2C%0A%0ASponsorluk%20ve%20i%C5%9F%20birli%C4%9Fi%20se%C3%A7enekleri%20hakk%C4%B1nda%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyoruz." class="btn-white-pill">
+                İletişime Geç <span>→</span>
+              </a>
+              <a href="mailto:yinarktivestudios@gmail.com?subject=Reklam%20ve%20Sponsorluk%20Bilgi%20Talebi" class="btn-glass-pill">
+                Sponsorluk Taslağı Aç <span>✉</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- İletişim Bilgileri & Hızlı E-Posta Taslağı Formu -->
+        <div class="contact-glass-grid">
+          <div class="contact-glass-box">
+            <span class="guide-tag-badge">RESMİ İLETİŞİM KANALLARI</span>
+            <h3 style="font-size:1.5rem;margin-bottom:10px">YİNARKTİVE STUDİOS</h3>
+            <p style="color:var(--text-soft);font-size:0.92rem;margin-bottom:20px">
+              Tüm iş birliği, sponsorluk, reklam talepleri ve MLBB Hub test geri bildirimleri için resmi e-posta adresimiz üzerinden bize ulaşabilirsiniz.
+            </p>
+
+            <div style="display:grid;gap:14px;margin-bottom:22px">
+              <div style="padding:14px 16px;border-radius:14px;background:rgba(11,8,22,0.65);border:1px solid var(--glass-border)">
+                <small style="display:block;color:var(--text-muted);font-size:0.75rem">Resmi E-Posta</small>
+                <a href="mailto:yinarktivestudios@gmail.com" style="font-weight:800;color:var(--lavender-mid);font-size:1rem">yinarktivestudios@gmail.com</a>
+              </div>
+
+              <div style="padding:14px 16px;border-radius:14px;background:rgba(11,8,22,0.65);border:1px solid var(--glass-border)">
+                <small style="display:block;color:var(--text-muted);font-size:0.75rem">Resmi Web Alan Adı</small>
+                <strong style="font-size:0.96rem">yinarktivestudios.com.tr</strong>
+              </div>
+
+              <div style="padding:14px 16px;border-radius:14px;background:rgba(11,8,22,0.65);border:1px solid var(--glass-border)">
+                <small style="display:block;color:var(--text-muted);font-size:0.75rem">İlk Projemiz · Google Play Test Bağlantısı</small>
+                <a href="https://play.google.com/apps/testing/com.mlbbhub.app" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:var(--gold-warm);font-size:0.9rem">
+                  https://play.google.com/apps/testing/com.mlbbhub.app ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-glass-box">
+            <span class="guide-tag-badge">E-POSTA TASLAĞI OLUŞTURUCU</span>
+            <h3 style="font-size:1.4rem;margin-bottom:14px">Hızlı İş Birliği &amp; Sponsorluk Formu</h3>
+            <form id="contactForm">
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="senderName">Adınız / Markanız</label>
+                  <input type="text" id="senderName" placeholder="Örn: Ahmet Yılmaz" required>
+                </div>
+                <div class="form-field">
+                  <label for="senderEmail">E-Posta Adresiniz</label>
+                  <input type="email" id="senderEmail" placeholder="ornek@marka.com" required>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="topicSelect">Talep Konusu</label>
+                <select id="topicSelect">
+                  <option value="Sponsorluk ve Reklam İş Birliği">Sponsorluk ve Reklam İş Birliği</option>
+                  <option value="Proje & Oyun Geliştirme Ortaklığı">Proje &amp; Oyun Geliştirme Ortaklığı</option>
+                  <option value="MLBB Hub Test Geri Bildirimi">MLBB Hub Test Geri Bildirimi</option>
+                  <option value="Genel İletişim">Genel İletişim</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="messageBody">Mesajınız</label>
+                <textarea id="messageBody" placeholder="İş birliği, sponsorluk veya proje detaylarınızı yazın..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn-white-pill" style="width:100%">
+                E-Posta Taslağını Aç (yinarktivestudios@gmail.com) <span>→</span>
+              </button>
+              <p id="formFeedback" style="font-size:0.84rem;color:var(--lavender-mid);margin-top:10px;display:none"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       Alt Bilgi (Footer)
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div>
+          <a href="#anasayfa" class="brand-logo-wrap" style="margin-bottom:14px">
+            <img src="assets/logo.jpg" alt="YİNARKTİVE STUDİOS" class="brand-emblem">
+            <div class="brand-title">
+              <strong>YİNARKTİVE</strong>
+              <span>STUDİOS</span>
+            </div>
+          </a>
+          <p>Mobil uygulama ve oyun geliştirme rehberleri, güncel mobil oyun gündemi ve oyuncu odaklı bağımsız projeler.</p>
+          <p style="color:var(--lavender-mid);font-weight:700;margin-top:8px">yinarktivestudios.com.tr</p>
+        </div>
+
+        <div>
+          <h4>Hızlı Erişim</h4>
+          <a href="#anasayfa">Ana Sayfa</a>
+          <a href="#alanlarimiz">Neler Yapıyoruz</a>
+          <a href="#projeler">İlk Projemiz: MLBB Hub</a>
+          <a href="https://play.google.com/apps/testing/com.mlbbhub.app" target="_blank" rel="noopener noreferrer">Google Play Testine Katıl ↗</a>
+        </div>
+
+        <div>
+          <h4>Rehber &amp; İçerik</h4>
+          <a href="#rehberler">Oyun &amp; Uygulama Tasarımı</a>
+          <a href="#rehberler">Motorlar &amp; Yazılım Dilleri</a>
+          <a href="#rehberler">Yayınlama &amp; Mağaza Süreci</a>
+          <a href="#rehberler">Gelir, Büyüme &amp; Gündem</a>
+        </div>
+
+        <div>
+          <h4>İletişim &amp; Sponsorluk</h4>
+          <a href="mailto:yinarktivestudios@gmail.com">yinarktivestudios@gmail.com</a>
+          <a href="mailto:yinarktivestudios@gmail.com?subject=Sponsorluk%20Talebi">Sponsorluk Başvurusu</a>
+          <a href="mailto:yinarktivestudios@gmail.com?subject=Reklam%20ve%20%C4%B0%C5%9F%20Birli%C4%9Fi">Reklam &amp; İş Birliği</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <span>© 2026 YİNARKTİVE STUDİOS. Tüm hakları saklıdır.</span>
+        <span>Bağımsız Mobil Oyun &amp; Uygulama Stüdyosu · yinarktivestudios.com.tr</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       Detaylı Rehber & Gündem Okuma Penceresi (Modal)
+       ======================================================================== -->
+  <div class="modal-overlay" id="articleModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-window">
+      <div class="modal-top">
+        <div>
+          <span class="guide-tag-badge" id="modalTag">REHBER</span>
+          <h2 id="modalTitle" style="font-size:1.45rem;font-weight:800"></h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="modalClose" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-content-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
