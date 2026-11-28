@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050914"/>
+      <stop offset="50%" stop-color="#0C152A"/>
+      <stop offset="100%" stop-color="#03060E"/>
+    </linearGradient>
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F0FF"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <radialGradient id="radialCyan" cx="20%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#00F0FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="radialGold" cx="85%" cy="70%" r="50%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#radialCyan)"/>
+  <rect width="1200" height="630" fill="url(#radialGold)"/>
+
+  <!-- Subtle Grid Lines -->
+  <g opacity="0.06" stroke="#FFFFFF" stroke-width="1">
+    <line x1="0" y1="105" x2="1200" y2="105"/>
+    <line x1="0" y1="210" x2="1200" y2="210"/>
+    <line x1="0" y1="315" x2="1200" y2="315"/>
+    <line x1="0" y1="420" x2="1200" y2="420"/>
+    <line x1="0" y1="525" x2="1200" y2="525"/>
+    <line x1="200" y1="0" x2="200" y2="630"/>
+    <line x1="400" y1="0" x2="400" y2="630"/>
+    <line x1="600" y1="0" x2="600" y2="630"/>
+    <line x1="800" y1="0" x2="800" y2="630"/>
+    <line x1="1000" y1="0" x2="1000" y2="630"/>
+  </g>
+
+  <!-- Studio Logo Symbol Left -->
+  <g transform="translate(100, 190) scale(0.65)">
+    <rect width="380" height="380" rx="90" fill="#0E1933" stroke="#1E293B" stroke-width="6"/>
+    <circle cx="190" cy="190" r="140" fill="none" stroke="url(#glowGrad)" stroke-width="2.5" opacity="0.3" stroke-dasharray="12 8"/>
+    <path d="M90 90 L165 200 L165 290 C165 298 172 305 180 305 L200 305 C208 305 215 298 215 290 L215 200 L290 90 C296 81 290 70 280 70 L242 70 C234 70 228 75 224 81 L190 135 L156 81 C152 75 146 70 138 70 L100 70 C90 70 84 81 90 90 Z" fill="url(#glowGrad)"/>
+    <polygon points="190,145 202,160 190,175 178,160" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Text Hierarchy -->
+  <g transform="translate(410, 210)">
+    <!-- Badge -->
+    <rect width="260" height="36" rx="18" fill="rgba(0, 240, 255, 0.12)" stroke="#00F0FF" stroke-width="1.5"/>
+    <text x="130" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#00F0FF" text-anchor="middle" letter-spacing="2">BAĞIMSIZ OYUN STÜDYOSU</text>
+
+    <!-- Main Title -->
+    <text x="0" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="56" font-weight="900" fill="#F8FAFC" letter-spacing="1">
+      YİNARKTİVE <tspan fill="url(#glowGrad)">STUDİOS</tspan>
+    </text>
+
+    <!-- Subtitle -->
+    <text x="0" y="140" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="400" fill="#94A3B8">
+      Mobil Oyun Geliştirme • Rehberler • Yenilikçi Projeler • Ekosistem
+    </text>
+
+    <!-- Feature Tags -->
+    <g transform="translate(0, 180)">
+      <rect x="0" y="0" width="160" height="34" rx="8" fill="#131D38" stroke="#1E293B" stroke-width="1"/>
+      <text x="80" y="22" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#38BDF8" text-anchor="middle">🎮 İlk Proje: MLBB Hub</text>
+
+      <rect x="175" y="0" width="170" height="34" rx="8" fill="#131D38" stroke="#1E293B" stroke-width="1"/>
+      <text x="260" y="22" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#F59E0B" text-anchor="middle">📚 Geliştirici Rehberleri</text>
+
+      <rect x="360" y="0" width="190" height="34" rx="8" fill="#131D38" stroke="#1E293B" stroke-width="1"/>
+      <text x="455" y="22" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#10B981" text-anchor="middle">🚀 Google Play Test Süreci</text>
+    </g>
+  </g>
+
+  <!-- Domain Tag Bottom -->
+  <g transform="translate(100, 560)">
+    <circle cx="8" cy="-6" r="6" fill="#00F0FF"/>
+    <text x="26" y="0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="600" fill="#64748B" letter-spacing="1">yinarktivestudios.com.tr</text>
+  </g>
+</svg>
