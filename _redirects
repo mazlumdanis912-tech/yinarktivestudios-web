@@ -1,0 +1,5 @@
+# Cloudflare Pages / Netlify Redirect Rules
+# www to root redirect
+https://www.yinarktivestudios.com.tr/* https://yinarktivestudios.com.tr/:splat 301!
+http://www.yinarktivestudios.com.tr/* https://yinarktivestudios.com.tr/:splat 301!
+http://yinarktivestudios.com.tr/* https://yinarktivestudios.com.tr/:splat 301!
