@@ -2,10 +2,19 @@ name: YouTube Muzik Otomasyonu
 
 on:
   workflow_dispatch:
+    inputs:
+      gorev:
+        description: 'Hangi formatta yayınlansın?'
+        required: true
+        default: 'uzun'
+        type: choice
+        options:
+          - uzun
+          - shorts
   schedule:
-    # Salı, Perşembe, Pazar Türkiye saati 20:00 -> Uzun Video
+    # Salı, Perşembe, Pazar Türkiye saati 20:00 -> Tam Uzun Video
     - cron: '0 17 * * 0,2,4'
-    # Her gün Türkiye saati 18:00 -> Nakarat Shorts
+    # Her gün Türkiye saati 18:00 -> En Hareketli Nakarat Shorts
     - cron: '0 15 * * *'
 
 jobs:
@@ -16,15 +25,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: FFmpeg ve Kutuphaneleri Kur
+      - name: FFmpeg ve Gorsel Kutuphanelerini Kur
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install google-api-python-client google-auth numpy scipy
-      - name: Otomasyonu Calistir
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install google-api-python-client google-auth numpy scipy pillow
+      - name: YinarktiveMusic Otomasyonunu Calistir
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
-          GOREV_TIPI: ${{ github.event.schedule == '0 15 * * *' && 'shorts' || 'uzun' }}
+          GOREV_TIPI: ${{ github.event.inputs.gorev || (github.event.schedule == '0 15 * * *' && 'shorts' || 'uzun') }}
         run: python otomasyon.py
