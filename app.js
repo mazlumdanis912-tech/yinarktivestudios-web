@@ -195,6 +195,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (categorySelect) {
     categorySelect.addEventListener('change', () => {
+      if (categorySelect.value === 'youtube') {
+        const ytSection = document.getElementById('youtube-otomasyon');
+        if (ytSection) ytSection.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
       applyFilter(categorySelect.value, searchInput ? searchInput.value : '');
       const target = document.getElementById('rehberler');
       if (target) target.scrollIntoView({ behavior: 'smooth' });
@@ -204,6 +209,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (heroSearchForm) {
     heroSearchForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      if (
+        (categorySelect && categorySelect.value === 'youtube') ||
+        q.includes('youtube') || q.includes('otomasyon') || q.includes('visualizer') || q.includes('shorts') || q.includes('music')
+      ) {
+        const ytSection = document.getElementById('youtube-otomasyon');
+        if (ytSection) ytSection.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
       const cat = categorySelect ? categorySelect.value : 'all';
       applyFilter(cat, searchInput ? searchInput.value : '');
       const target = document.getElementById('rehberler');
