@@ -7,47 +7,72 @@ from googleapiclient.http import MediaIoBaseDownload, MediaFileUpload
 
 creds = Credentials(
     None,
-    refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
+    refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"].strip(),
     token_uri="https://oauth2.googleapis.com/token",
-    client_id=os.environ["YOUTUBE_CLIENT_ID"],
-    client_secret=os.environ["YOUTUBE_CLIENT_SECRET"]
+    client_id=os.environ["YOUTUBE_CLIENT_ID"].strip(),
+    client_secret=os.environ["YOUTUBE_CLIENT_SECRET"].strip()
 )
 
 drive = build("drive", "v3", credentials=creds)
 youtube = build("youtube", "v3", credentials=creds)
 
 GOREV = os.environ.get("GOREV_TIPI", "uzun")
-FOLDER_ID = os.environ["DRIVE_FOLDER_ID"]
+FOLDER_ID = os.environ["DRIVE_FOLDER_ID"].strip()
 
-def drive_video_indir():
-    q = f"'{FOLDER_ID}' in parents and mimeType='video/mp4' and trashed=false"
-    res = drive.files().list(q=q, fields="files(id, name)").execute()
+def drive_sarki_indir():
+    q = (
+        f"'{FOLDER_ID}' in parents and trashed=false and "
+        "(mimeType contains 'audio/' or mimeType='video/mp4')"
+    )
+    res = drive.files().list(q=q, orderBy="createdTime asc", fields="files(id, name)").execute()
     files = res.get("files", [])
     if not files:
-        return None, None
+        return None, None, None
     dosya = files[0]
+    dosya_adi = dosya["name"]
+    uzanti = os.path.splitext(dosya_adi)[1].lower() or ".mp3"
+    yerel_yol = f"kaynak{uzanti}"
     request = drive.files().get_media(fileId=dosya["id"])
-    fh = io.FileIO("kaynak.mp4", "wb")
+    fh = io.FileIO(yerel_yol, "wb")
     downloader = MediaIoBaseDownload(fh, request)
     done = False
     while not done:
         _, done = downloader.next_chunk()
-    return dosya["id"], dosya["name"].replace(".mp4", "")
+    temiz_isim = os.path.splitext(dosya_adi)[0]
+    return dosya["id"], temiz_isim, yerel_yol
 
-def en_iyi_nakarat_kes(giris_mp4, cikis_mp4):
-    subprocess.run(["ffmpeg", "-y", "-i", giris_mp4, "-ac", "1", "-ar", "16000", "ses.wav"], check=True)
-    sr, data = wavfile.read("ses.wav")
+def ncs_video_olustur(ses_yolu, cikis_mp4, genislik=1920, yukseklik=1080, baslangic=None, sure=None):
+    dalga_h = int(yukseklik * 0.42)
+    filtre = (
+        f"[0:a]showwaves=s={genislik}x{dalga_h}:mode=cline:rate=30:colors=0x00f2fe|0xff007f,format=rgba[w];"
+        f"[w]split[w1][w2];"
+        f"[w1]gblur=sigma=20[glow];"
+        f"color=c=0x070a12:s={genislik}x{yukseklik}:r=30[bg];"
+        f"[bg][glow]overlay=(W-w)/2:(H-h)/2:shortest=1[bg2];"
+        f"[bg2][w2]overlay=(W-w)/2:(H-h)/2:shortest=1,format=yuv420p[v]"
+    )
+    komut = ["ffmpeg", "-y"]
+    if baslangic is not None and sure is not None:
+        komut += ["-ss", str(baslangic), "-t", str(sure)]
+    komut += [
+        "-i", ses_yolu,
+        "-filter_complex", filtre,
+        "-map", "[v]", "-map", "0:a",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        "-c:a", "aac", "-b:a", "192k",
+        "-shortest", cikis_mp4
+    ]
+    subprocess.run(komut, check=True)
+
+def en_iyi_nakarat_bul(ses_yolu):
+    subprocess.run(["ffmpeg", "-y", "-i", ses_yolu, "-ac", "1", "-ar", "16000", "analiz.wav"], check=True)
+    sr, data = wavfile.read("analiz.wav")
     data = data.astype(np.float32)
     pencere = sr * 30
     if len(data) <= pencere:
-        baslangic = 0
-    else:
-        enerji = np.convolve(data**2, np.ones(pencere), mode="valid")
-        baslangic = int(np.argmax(enerji) / sr)
-    subprocess.run([
-        "ffmpeg", "-y", "-ss", str(baslangic), "-t", "30", "-i", giris_mp4,
-        "-vf", "crop=ih*(9/16):ih,scale=1080:1920", "-c:v", "libx264", "-c:a", "aac", cikis_mp4
-    ], check=True)
+        return 0
+    enerji = np.convolve(data**2, np.ones(pencere), mode="valid")
+    return int(np.argmax(enerji) / sr)
 
 def youtube_yukle(dosya_yolu, baslik, aciklama, etiketler):
     body = {
@@ -58,11 +83,13 @@ def youtube_yukle(dosya_yolu, baslik, aciklama, etiketler):
     req = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
     req.execute()
 
-fid, isim = drive_video_indir()
+fid, isim, yerel_dosya = drive_sarki_indir()
 if fid:
     if GOREV == "uzun":
-        youtube_yukle("kaynak.mp4", isim, f"{isim}\n#music #newmusic", ["music", "newmusic"])
+        ncs_video_olustur(yerel_dosya, "tam_video.mp4", genislik=1920, yukseklik=1080)
+        youtube_yukle("tam_video.mp4", isim, f"{isim}\n#music #newmusic #visualizer", ["music", "newmusic", "visualizer"])
         drive.files().delete(fileId=fid).execute()
     elif GOREV == "shorts":
-        en_iyi_nakarat_kes("kaynak.mp4", "shorts.mp4")
-        youtube_yukle("shorts.mp4", f"{isim} #Shorts", f"{isim} #Shorts #music", ["Shorts", "music"])
+        baslangic = en_iyi_nakarat_bul(yerel_dosya)
+        ncs_video_olustur(yerel_dosya, "shorts_video.mp4", genislik=1080, yukseklik=1920, baslangic=baslangic, sure=30)
+        youtube_yukle("shorts_video.mp4", f"{isim} #Shorts", f"{isim} #Shorts #music", ["Shorts", "music"])
