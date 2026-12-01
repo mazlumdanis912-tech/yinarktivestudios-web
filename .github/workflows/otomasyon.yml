@@ -1,0 +1,30 @@
+name: YouTube Muzik Otomasyonu
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Salı, Perşembe, Pazar Türkiye saati 20:00 -> Uzun Video
+    - cron: '0 17 * * 0,2,4'
+    # Her gün Türkiye saati 18:00 -> Nakarat Shorts
+    - cron: '0 15 * * *'
+
+jobs:
+  calistir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: FFmpeg ve Kutuphaneleri Kur
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install google-api-python-client google-auth numpy scipy
+      - name: Otomasyonu Calistir
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+          GOREV_TIPI: ${{ github.event.schedule == '0 15 * * *' && 'shorts' || 'uzun' }}
+        run: python otomasyon.py
