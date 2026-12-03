@@ -29,7 +29,7 @@ TEMALAR = [
     {"bg_top": (10, 4, 22), "bg_bot": (34, 10, 58), "c1": (185, 55, 255), "c2": (240, 140, 255), "slogan": "E N E R G Y   N E V E R   S T O P S"},
 ]
 
-# 3. GOOGLE DRIVE'DAN SIRADAKİ ŞARKIYI İNDİRME
+# 3. GOOGLE DRIVE'DAN SIRADAKİ DOSYAYI İNDİRME
 def drive_sarki_indir():
     q = (
         f"'{FOLDER_ID}' in parents and trashed=false and "
@@ -38,7 +38,7 @@ def drive_sarki_indir():
     res = drive.files().list(q=q, orderBy="createdTime asc", fields="files(id, name)").execute()
     files = res.get("files", [])
     if not files:
-        print("Drive klasöründe işlenecek yeni şarkı bulunamadı.")
+        print("Drive klasöründe işlenecek yeni dosya bulunamadı.")
         return None, None, None
 
     dosya = files[0]
@@ -107,7 +107,6 @@ def arka_plan_hazirla(genislik, yukseklik, tema):
     img = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8))
     draw = ImageDraw.Draw(img, "RGBA")
 
-    # Ufuk çizgisi ve perspektif ızgara
     ufuk_y = int(yukseklik * 0.76)
     c1 = tema["c1"]
     draw.line([(0, ufuk_y), (genislik, ufuk_y)], fill=(c1[0], c1[1], c1[2], 90), width=2)
@@ -119,14 +118,12 @@ def arka_plan_hazirla(genislik, yukseklik, tema):
         yy = ufuk_y + int((yukseklik - ufuk_y) * ((j / 5) ** 1.6))
         draw.line([(0, yy), (genislik, yy)], fill=(c1[0], c1[1], c1[2], 30), width=1)
 
-    # Alt slogan
     slogan_font = font_yukle(max(16, int(min(genislik, yukseklik) * 0.022)))
     slogan_y = int(yukseklik * 0.84) if yukseklik > genislik else int(yukseklik * 0.91)
     bbox = draw.textbbox((0, 0), tema["slogan"], font=slogan_font)
     tw = bbox[2] - bbox[0]
     draw.text(((genislik - tw) // 2, slogan_y), tema["slogan"], font=slogan_font, fill=(235, 240, 255, 190))
 
-    # Sol alt köşeye marka logosunu yerleştirme (Shorts'ta yazıların üstünde kalacak şekilde)
     if os.path.exists("logo.png"):
         logo = Image.open("logo.png").convert("RGBA")
         lw = int(genislik * 0.13)
@@ -149,7 +146,6 @@ def merkez_amblem_ciz(draw, cx, cy, yaricap):
     kalinlik = max(3, int(yaricap * 0.035))
     beyaz = (255, 255, 255, 250)
 
-    # Çift çizgili modern Y amblemi
     draw.line([(cx - s * 0.85, cy + oy - s * 0.85), (cx - s * 0.12, cy + oy + s * 0.05), (cx - s * 0.12, cy + oy + s * 0.95)], fill=beyaz, width=kalinlik)
     draw.line([(cx + s * 0.85, cy + oy - s * 0.85), (cx + s * 0.12, cy + oy + s * 0.05), (cx + s * 0.12, cy + oy + s * 0.95)], fill=beyaz, width=kalinlik)
     draw.line([(cx - s * 0.45, cy + oy - s * 0.85), (cx, cy + oy - s * 0.25), (cx + s * 0.45, cy + oy - s * 0.85)], fill=beyaz, width=kalinlik)
@@ -298,15 +294,32 @@ def youtube_yukle(dosya_yolu, baslik, aciklama, etiketler):
 # ANA ÇALIŞMA AKIŞI
 fid, isim, yerel_dosya = drive_sarki_indir()
 if fid:
-    if GOREV == "uzun":
-        aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "uzun")
-        visualizer_video_olustur(yerel_dosya, "tam_video.mp4", genislik=1280, yukseklik=720)
-        youtube_yukle("tam_video.mp4", f"{isim} | YinarktiveMusic", aciklama, etiketler)
-        drive.files().delete(fileId=fid).execute()
-        print(f"Tam video yayınlandı ve Drive'dan silindi: {isim}")
-    elif GOREV == "shorts":
-        aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "shorts")
-        baslangic = en_iyi_nakarat_bul(yerel_dosya)
-        visualizer_video_olustur(yerel_dosya, "shorts_video.mp4", genislik=720, yukseklik=1280, baslangic=baslangic, sure=30)
-        youtube_yukle("shorts_video.mp4", f"{isim} #Shorts", aciklama, etiketler)
-        print(f"Nakarat Shorts yayınlandı: {isim}")
+    uzanti = os.path.splitext(yerel_dosya)[1].lower()
+
+    # DURUM A: DOĞRUDAN MP4 VİDEO DOSYASI İSE OLDUĞU GİBİ PAYLAŞ
+    if uzanti == ".mp4":
+        if GOREV == "uzun":
+            aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "uzun")
+            youtube_yukle(yerel_dosya, f"{isim} | YinarktiveMusic", aciklama, etiketler)
+            drive.files().delete(fileId=fid).execute()
+            print(f"Hazır MP4 video olduğu gibi yayınlandı ve Drive'dan silindi: {isim}")
+        elif GOREV == "shorts":
+            aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "shorts")
+            youtube_yukle(yerel_dosya, f"{isim} #Shorts", aciklama, etiketler)
+            print(f"Hazır MP4 video Shorts olarak olduğu gibi yayınlandı: {isim}")
+
+    # DURUM B: SES DOSYASI (MP3, WAV VB.) İSE VISUALIZER + LOGO ÜRET VE PAYLAŞ
+    else:
+        if GOREV == "uzun":
+            aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "uzun")
+            visualizer_video_olustur(yerel_dosya, "tam_video.mp4", genislik=1280, yukseklik=720)
+            youtube_yukle("tam_video.mp4", f"{isim} | YinarktiveMusic", aciklama, etiketler)
+            drive.files().delete(fileId=fid).execute()
+            print(f"Ses dosyasından tam video üretildi ve Drive'dan silindi: {isim}")
+        elif GOREV == "shorts":
+            aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "shorts")
+            baslangic = en_iyi_nakarat_bul(yerel_dosya)
+            visualizer_video_olustur(yerel_dosya, "shorts_video.mp4", genislik=720, yukseklik=1280, baslangic=baslangic, sure=30)
+            youtube_yukle("shorts_video.mp4", f"{isim} #Shorts", aciklama, etiketler)
+            print(f"Ses dosyasından nakarat Shorts üretildi: {isim}")
+    
