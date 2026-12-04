@@ -22,7 +22,7 @@ GOREV = os.environ.get("GOREV_TIPI", "uzun").strip()
 FOLDER_ID = os.environ["DRIVE_FOLDER_ID"].strip()
 DURUM_DOSYASI = "durum.json"
 
-# 2. YINARKTIVEMUSIC RENK TEMALARI (Kapak yoksa veya çerçeve/bar rengi için)
+# 2. YINARKTIVEMUSIC RENK TEMALARI
 TEMALAR = [
     {"bg_top": (4, 10, 24), "bg_bot": (8, 32, 64), "c1": (0, 210, 255), "c2": (120, 245, 255), "slogan": "F E E L   T H E   B E A T"},
     {"bg_top": (14, 6, 26), "bg_bot": (48, 12, 46), "c1": (255, 40, 150), "c2": (255, 140, 60), "slogan": "M U S I C   C O N N E C T S   U S"},
@@ -96,10 +96,10 @@ def aciklama_ve_etiket_olustur(isim, gorev, uzun_video_id=""):
         aciklama = (
             f"🎧 {isim} | YinarktiveMusic\n\n"
             f"{link_satiri}"
-            f"🔥 En sevilen kısmı! Tam versiyonu kanalda yayında.\n"
+            f"🔥 En beğenilen kısım! Tam versiyonu kanalda yayında.\n"
             f"🔔 Yeni şarkıları kaçırmamak için abone olmayı ve bildirimleri açmayı unutma!\n"
             f"💬 Bu parça sana ne hissettirdi? Yorumlarda buluşalım!\n\n"
-            f"#Shorts #Türkçepop #TurkishSong #YeniMüzik #TürkçeMüzik #Keşfet #TrendSong #Song #Viral #Trending"
+            f"#Shorts #YinarktiveMusic #Müzik #YeniMüzik #TürkçeMüzik #Keşfet #MusicVisualizer #Song #Viral #Trending"
         )
         return aciklama, ["Shorts", "YouTube Shorts"] + temel_etiketler
 
@@ -149,7 +149,6 @@ def cok_satirli_baslik_ciz(draw, metin, x, y, max_genislik, max_boyut, hiza="lef
         tw = bbox[2] - bbox[0]
         tx = x if hiza == "left" else x - tw // 2
         ty = bas_y + idx * satir_yukseklik
-        # Okunabilirlik için gölge
         draw.text((tx + 3, ty + 3), s, font=font, fill=(0, 0, 0, 210))
         draw.text((tx, ty), s, font=font, fill=(255, 255, 255, 248))
 
@@ -160,7 +159,6 @@ def arka_plan_hazirla(genislik, yukseklik, tema, kapak_yolu=None, sarki_ismi="")
 
     if kapak_yolu and os.path.exists(kapak_yolu):
         kapak = Image.open(kapak_yolu).convert("RGB")
-        # En-boy oranını bozmadan ekranı dolduracak şekilde kırp (Center Crop)
         oran_hedef = genislik / yukseklik
         oran_kapak = kapak.width / kapak.height
         if oran_kapak > oran_hedef:
@@ -176,7 +174,6 @@ def arka_plan_hazirla(genislik, yukseklik, tema, kapak_yolu=None, sarki_ismi="")
         if dikey:
             img = img.filter(ImageFilter.GaussianBlur(radius=6))
 
-        # Visualizer ve yazıların net parlaması için koyu sinematik filtre
         karartma = Image.new("RGBA", (genislik, yukseklik), (6, 6, 16, 105))
         img = Image.alpha_composite(img.convert("RGBA"), karartma).convert("RGB")
     else:
@@ -202,8 +199,8 @@ def arka_plan_hazirla(genislik, yukseklik, tema, kapak_yolu=None, sarki_ismi="")
     draw.text(((genislik - tw) // 2 + 2, slogan_y + 2), tema["slogan"], font=slogan_font, fill=(0, 0, 0, 200))
     draw.text(((genislik - tw) // 2, slogan_y), tema["slogan"], font=slogan_font, fill=(240, 245, 255, 215))
 
-    # Şarkı İsmi Yerleşimi (Örnek görseldeki gibi sol tarafta veya Shorts'ta üstte)
-    if sarki_ismi:
+    # Kapak görseli varsa yatay videoda düz yazı basma; sadece Shorts'ta veya kapaksız temada yaz
+    if sarki_ismi and (dikey or not kapak_yolu):
         if not dikey:
             cok_satirli_baslik_ciz(
                 draw, sarki_ismi,
@@ -375,7 +372,6 @@ def tekrarsiz_nakarat_sec(ses_yolu, kullanilan_kesitler, sure=30):
         return 0, []
 
     adaylar = []
-    # İlk 8 saniye introyu atlayıp 10'ar saniyelik adımlarla enerji ölç
     for bas in range(8, toplam_sn - sure, 10):
         parca = data[bas * sr : (bas + sure) * sr]
         enerji = float(np.mean(parca ** 2))
@@ -383,22 +379,19 @@ def tekrarsiz_nakarat_sec(ses_yolu, kullanilan_kesitler, sure=30):
 
     adaylar.sort(reverse=True, key=lambda x: x[0])
 
-    # Birbirine 25 saniyeden yakın olmayan en enerjik bölgeleri listele
     farkli_bolgeler = []
     for _, sn in adaylar:
         if all(abs(sn - mevcut) >= 25 for mevcut in farkli_bolgeler):
             farkli_bolgeler.append(sn)
 
-    # Daha önce kullanılmamış en yüksek enerjili kesiti seç
     for sn in farkli_bolgeler:
         if all(abs(sn - kul) >= 20 for kul in kullanilan_kesitler):
             return sn, kullanilan_kesitler + [sn]
 
-    # Tüm nakaratlar kullanıldıysa sıfırla ve en güçlüsünden yeniden başla
     ilk = farkli_bolgeler[0] if farkli_bolgeler else 10
     return ilk, [ilk]
 
-# 10. YOUTUBE'A YÜKLEME (Yüklenen Video ID'sini döndürür)
+# 10. YOUTUBE'A YÜKLEME
 def youtube_yukle(dosya_yolu, baslik, aciklama, etiketler):
     body = {
         "snippet": {
@@ -443,7 +436,6 @@ if GOREV == "uzun":
             )
             vid_id = youtube_yukle("tam_video.mp4", f"{isim} | YinarktiveMusic", aciklama, etiketler)
 
-        # Yeni paylaşılan videoyu aktif kaynak yap ve Shorts kesit sayacını sıfırla
         durum["paylasilan_idleri"].append(dosya["id"])
         durum["aktif_dosya_id"] = dosya["id"]
         durum["aktif_kapak_id"] = kapak_id
@@ -456,42 +448,49 @@ if GOREV == "uzun":
 
 elif GOREV == "shorts":
     if not durum.get("aktif_dosya_id"):
-        print("Henüz yayınlanmış aktif bir uzun video bulunmuyor. Önce 'uzun' görevi çalıştırılmalı.")
+        dosya, isim, kapak_id = drive_siradaki_sarkiyi_bul(durum)
+        if not dosya:
+            print("Drive klasöründe işlenecek şarkı bulunamadı.")
+            exit(0)
+        durum["aktif_dosya_id"] = dosya["id"]
+        durum["aktif_kapak_id"] = kapak_id
+        durum["aktif_isim"] = isim
+        durum["aktif_uzanti"] = os.path.splitext(dosya["name"])[1].lower() or ".mp3"
+
+    isim = durum["aktif_isim"]
+    uzanti = durum.get("aktif_uzanti", ".mp3")
+    yerel_dosya = f"kaynak{uzanti}"
+    dosya_indir(durum["aktif_dosya_id"], yerel_dosya)
+
+    kapak_yolu = None
+    if durum.get("aktif_kapak_id"):
+        kapak_yolu = "kapak.png"
+        dosya_indir(durum["aktif_kapak_id"], kapak_yolu)
+
+    baslangic, guncel_kesitler = tekrarsiz_nakarat_sec(
+        yerel_dosya,
+        durum.get("kullanilan_kesitler", []),
+        sure=30
+    )
+
+    aciklama, etiketler = aciklama_ve_etiket_olustur(
+        isim, "shorts", uzun_video_id=durum.get("son_uzun_video_id", "")
+    )
+
+    if uzanti == ".mp4":
+        subprocess.run(
+            ["ffmpeg", "-y", "-ss", str(baslangic), "-t", "30", "-i", yerel_dosya, "-c", "copy", "shorts_video.mp4"],
+            check=True
+        )
     else:
-        isim = durum["aktif_isim"]
-        uzanti = durum.get("aktif_uzanti", ".mp3")
-        yerel_dosya = f"kaynak{uzanti}"
-        dosya_indir(durum["aktif_dosya_id"], yerel_dosya)
-
-        kapak_yolu = None
-        if durum.get("aktif_kapak_id"):
-            kapak_yolu = "kapak.png"
-            dosya_indir(durum["aktif_kapak_id"], kapak_yolu)
-
-        baslangic, guncel_kesitler = tekrarsiz_nakarat_sec(
-            yerel_dosya,
-            durum.get("kullanilan_kesitler", []),
-            sure=30
+        visualizer_video_olustur(
+            yerel_dosya, "shorts_video.mp4",
+            genislik=720, yukseklik=1280,
+            baslangic=baslangic, sure=30,
+            kapak_yolu=kapak_yolu, sarki_ismi=isim
         )
 
-        aciklama, etiketler = aciklama_ve_etiket_olustur(
-            isim, "shorts", uzun_video_id=durum.get("son_uzun_video_id", "")
-        )
-
-        if uzanti == ".mp4":
-            subprocess.run(
-                ["ffmpeg", "-y", "-ss", str(baslangic), "-t", "30", "-i", yerel_dosya, "-c", "copy", "shorts_video.mp4"],
-                check=True
-            )
-        else:
-            visualizer_video_olustur(
-                yerel_dosya, "shorts_video.mp4",
-                genislik=720, yukseklik=1280,
-                baslangic=baslangic, sure=30,
-                kapak_yolu=kapak_yolu, sarki_ismi=isim
-            )
-
-        shorts_id = youtube_yukle("shorts_video.mp4", f"{isim} #Shorts", aciklama, etiketler)
-        durum["kullanilan_kesitler"] = guncel_kesitler
-        durum_kaydet(durum)
-        print(f"Tekrarsız Shorts yayınlandı ({baslangic}. saniyeden itibaren - {shorts_id}): {isim}")
+    shorts_id = youtube_yukle("shorts_video.mp4", f"{isim} #Shorts", aciklama, etiketler)
+    durum["kullanilan_kesitler"] = guncel_kesitler
+    durum_kaydet(durum)
+    print(f"Tekrarsız Shorts yayınlandı ({baslangic}. saniyeden itibaren - {shorts_id}): {isim}")
