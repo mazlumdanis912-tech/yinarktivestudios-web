@@ -17,6 +17,9 @@ on:
     # Her gün Türkiye saati 18:00 -> En Hareketli Nakarat Shorts
     - cron: '0 15 * * *'
 
+permissions:
+  contents: write
+
 jobs:
   calistir:
     runs-on: ubuntu-latest
@@ -37,3 +40,9 @@ jobs:
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
           GOREV_TIPI: ${{ github.event.inputs.gorev || (github.event.schedule == '0 15 * * *' && 'shorts' || 'uzun') }}
         run: python otomasyon.py
+      - name: Durum Kaydini (durum.json) Repoya Kaydet
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add durum.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: durum.json guncellendi" && git push)
