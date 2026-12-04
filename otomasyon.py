@@ -1,4 +1,4 @@
-import os, io, math, random, subprocess
+import os, io, json, math, random, subprocess
 import numpy as np
 from scipy.io import wavfile
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -20,8 +20,9 @@ youtube = build("youtube", "v3", credentials=creds)
 
 GOREV = os.environ.get("GOREV_TIPI", "uzun").strip()
 FOLDER_ID = os.environ["DRIVE_FOLDER_ID"].strip()
+DURUM_DOSYASI = "durum.json"
 
-# 2. YINARKTIVEMUSIC RENK TEMALARI
+# 2. YINARKTIVEMUSIC RENK TEMALARI (Kapak yoksa veya çerçeve/bar rengi için)
 TEMALAR = [
     {"bg_top": (4, 10, 24), "bg_bot": (8, 32, 64), "c1": (0, 210, 255), "c2": (120, 245, 255), "slogan": "F E E L   T H E   B E A T"},
     {"bg_top": (14, 6, 26), "bg_bot": (48, 12, 46), "c1": (255, 40, 150), "c2": (255, 140, 60), "slogan": "M U S I C   C O N N E C T S   U S"},
@@ -29,35 +30,60 @@ TEMALAR = [
     {"bg_top": (10, 4, 22), "bg_bot": (34, 10, 58), "c1": (185, 55, 255), "c2": (240, 140, 255), "slogan": "E N E R G Y   N E V E R   S T O P S"},
 ]
 
-# 3. GOOGLE DRIVE'DAN SIRADAKİ DOSYAYI İNDİRME
-def drive_sarki_indir():
-    q = (
-        f"'{FOLDER_ID}' in parents and trashed=false and "
-        "(mimeType contains 'audio/' or mimeType='video/mp4')"
-    )
-    res = drive.files().list(q=q, orderBy="createdTime asc", fields="files(id, name)").execute()
+# DURUM YÖNETİMİ
+def durum_yukle():
+    if os.path.exists(DURUM_DOSYASI):
+        with open(DURUM_DOSYASI, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {
+        "paylasilan_idleri": [],
+        "aktif_dosya_id": "",
+        "aktif_kapak_id": "",
+        "aktif_isim": "",
+        "aktif_uzanti": "",
+        "son_uzun_video_id": "",
+        "kullanilan_kesitler": []
+    }
+
+def durum_kaydet(durum):
+    with open(DURUM_DOSYASI, "w", encoding="utf-8") as f:
+        json.dump(durum, f, ensure_ascii=False, indent=2)
+
+# 3. GOOGLE DRIVE İŞLEMLERİ
+def dosya_indir(file_id, hedef_yol):
+    request = drive.files().get_media(fileId=file_id)
+    with io.FileIO(hedef_yol, "wb") as fh:
+        downloader = MediaIoBaseDownload(fh, request)
+        done = False
+        while not done:
+            _, done = downloader.next_chunk()
+
+def drive_siradaki_sarkiyi_bul(durum):
+    q = f"'{FOLDER_ID}' in parents and trashed=false"
+    res = drive.files().list(q=q, orderBy="createdTime asc", fields="files(id, name, mimeType)").execute()
     files = res.get("files", [])
-    if not files:
-        print("Drive klasöründe işlenecek yeni dosya bulunamadı.")
-        return None, None, None
 
-    dosya = files[0]
-    dosya_adi = dosya["name"]
-    uzanti = os.path.splitext(dosya_adi)[1].lower() or ".mp3"
-    yerel_yol = f"kaynak{uzanti}"
+    medyalar = []
+    kapaklar = {}
 
-    request = drive.files().get_media(fileId=dosya["id"])
-    fh = io.FileIO(yerel_yol, "wb")
-    downloader = MediaIoBaseDownload(fh, request)
-    done = False
-    while not done:
-        _, done = downloader.next_chunk()
+    for f in files:
+        ad, ext = os.path.splitext(f["name"])
+        ext_low = ext.lower()
+        if ext_low in [".mp3", ".wav", ".m4a", ".flac", ".mp4"]:
+            medyalar.append(f)
+        elif ext_low in [".png", ".jpg", ".jpeg", ".webp"]:
+            kapaklar[ad.strip().lower()] = f["id"]
 
-    temiz_isim = os.path.splitext(dosya_adi)[0]
-    return dosya["id"], temiz_isim, yerel_yol
+    for f in medyalar:
+        if f["id"] not in durum["paylasilan_idleri"]:
+            temiz_isim = os.path.splitext(f["name"])[0]
+            kapak_id = kapaklar.get(temiz_isim.strip().lower(), "")
+            return f, temiz_isim, kapak_id
+
+    return None, None, None
 
 # 4. KEŞFET UYUMLU AÇIKLAMA VE POPÜLER HASHTAG OLUŞTURUCU
-def aciklama_ve_etiket_olustur(isim, gorev):
+def aciklama_ve_etiket_olustur(isim, gorev, uzun_video_id=""):
     kelimeler = [k.strip().lower() for k in isim.replace("-", " ").split() if len(k.strip()) > 2]
     temel_etiketler = [
         isim, "YinarktiveMusic", "Yinarktive Music", "yeni müzik", "türkçe müzik",
@@ -66,12 +92,14 @@ def aciklama_ve_etiket_olustur(isim, gorev):
     ] + kelimeler
 
     if gorev == "shorts":
+        link_satiri = f"🎵 Şarkının Tamamı: https://youtu.be/{uzun_video_id}\n\n" if uzun_video_id else ""
         aciklama = (
             f"🎧 {isim} | YinarktiveMusic\n\n"
-            f"🔥 En vurucu nakarat kesiti! Tam versiyonu kanalda yayında.\n"
+            f"{link_satiri}"
+            f"🔥 En sevilen kısmı! Tam versiyonu kanalda yayında.\n"
             f"🔔 Yeni şarkıları kaçırmamak için abone olmayı ve bildirimleri açmayı unutma!\n"
             f"💬 Bu parça sana ne hissettirdi? Yorumlarda buluşalım!\n\n"
-            f"#Shorts #YinarktiveMusic #Müzik #YeniMüzik #TürkçeMüzik #Keşfet #MusicVisualizer #Song #Viral #Trending"
+            f"#Shorts #Türkçepop #TurkishSong #YeniMüzik #TürkçeMüzik #Keşfet #TrendSong #Song #Viral #Trending"
         )
         return aciklama, ["Shorts", "YouTube Shorts"] + temel_etiketler
 
@@ -94,43 +122,115 @@ def font_yukle(boyut):
             return ImageFont.truetype(yol, boyut)
     return ImageFont.load_default()
 
-# 6. ATMOSFERİK ARKA PLAN, SLOGAN VE SOL ALT MARKA LOGOSU
-def arka_plan_hazirla(genislik, yukseklik, tema):
-    y = np.linspace(0, 1, yukseklik)[:, None]
-    x = np.linspace(-1, 1, genislik)[None, :]
-    radyal = np.clip(1.0 - 0.55 * (x**2 + (y - 0.45)**2), 0.15, 1.0)
-    bg = np.zeros((yukseklik, genislik, 3), dtype=np.float32)
-    for ch in range(3):
-        grad = tema["bg_top"][ch] * (1 - y) + tema["bg_bot"][ch] * y
-        bg[:, :, ch] = grad * radyal
+def cok_satirli_baslik_ciz(draw, metin, x, y, max_genislik, max_boyut, hiza="left"):
+    satirlar = []
+    kelimeler = metin.upper().split()
+    if len(kelimeler) >= 3:
+        orta = math.ceil(len(kelimeler) / 2)
+        satirlar = [" ".join(kelimeler[:orta]), " ".join(kelimeler[orta:])]
+    else:
+        satirlar = [" ".join(kelimeler)]
 
-    img = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8))
+    boyut = max_boyut
+    font = font_yukle(boyut)
+    while boyut > 22:
+        en_genis = max(draw.textbbox((0, 0), s, font=font)[2] for s in satirlar)
+        if en_genis <= max_genislik:
+            break
+        boyut -= 2
+        font = font_yukle(boyut)
+
+    satir_yukseklik = int(boyut * 1.18)
+    toplam_h = satir_yukseklik * len(satirlar)
+    bas_y = y - toplam_h // 2
+
+    for idx, s in enumerate(satirlar):
+        bbox = draw.textbbox((0, 0), s, font=font)
+        tw = bbox[2] - bbox[0]
+        tx = x if hiza == "left" else x - tw // 2
+        ty = bas_y + idx * satir_yukseklik
+        # Okunabilirlik için gölge
+        draw.text((tx + 3, ty + 3), s, font=font, fill=(0, 0, 0, 210))
+        draw.text((tx, ty), s, font=font, fill=(255, 255, 255, 248))
+
+# 6. HİBRİT ARKA PLAN (KAPAK GÖRSELİ VARSA KULLAN, YOKSA ATMOSFERİK IZGARA ÜRET)
+def arka_plan_hazirla(genislik, yukseklik, tema, kapak_yolu=None, sarki_ismi=""):
+    c1 = tema["c1"]
+    dikey = yukseklik > genislik
+
+    if kapak_yolu and os.path.exists(kapak_yolu):
+        kapak = Image.open(kapak_yolu).convert("RGB")
+        # En-boy oranını bozmadan ekranı dolduracak şekilde kırp (Center Crop)
+        oran_hedef = genislik / yukseklik
+        oran_kapak = kapak.width / kapak.height
+        if oran_kapak > oran_hedef:
+            yeni_w = int(kapak.height * oran_hedef)
+            sol = (kapak.width - yeni_w) // 2
+            kapak = kapak.crop((sol, 0, sol + yeni_w, kapak.height))
+        else:
+            yeni_h = int(kapak.width / oran_hedef)
+            ust = (kapak.height - yeni_h) // 2
+            kapak = kapak.crop((0, ust, kapak.width, ust + yeni_h))
+
+        img = kapak.resize((genislik, yukseklik), Image.LANCZOS)
+        if dikey:
+            img = img.filter(ImageFilter.GaussianBlur(radius=6))
+
+        # Visualizer ve yazıların net parlaması için koyu sinematik filtre
+        karartma = Image.new("RGBA", (genislik, yukseklik), (6, 6, 16, 105))
+        img = Image.alpha_composite(img.convert("RGBA"), karartma).convert("RGB")
+    else:
+        y = np.linspace(0, 1, yukseklik)[:, None]
+        x = np.linspace(-1, 1, genislik)[None, :]
+        radyal = np.clip(1.0 - 0.55 * (x**2 + (y - 0.45)**2), 0.15, 1.0)
+        bg = np.zeros((yukseklik, genislik, 3), dtype=np.float32)
+        for ch in range(3):
+            grad = tema["bg_top"][ch] * (1 - y) + tema["bg_bot"][ch] * y
+            bg[:, :, ch] = grad * radyal
+        img = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8))
+
     draw = ImageDraw.Draw(img, "RGBA")
 
-    ufuk_y = int(yukseklik * 0.76)
-    c1 = tema["c1"]
-    draw.line([(0, ufuk_y), (genislik, ufuk_y)], fill=(c1[0], c1[1], c1[2], 90), width=2)
-    for i in range(-8, 9):
-        x_ust = genislik // 2 + i * int(genislik * 0.04)
-        x_alt = genislik // 2 + i * int(genislik * 0.14)
-        draw.line([(x_ust, ufuk_y), (x_alt, yukseklik)], fill=(c1[0], c1[1], c1[2], 35), width=1)
-    for j in range(1, 6):
-        yy = ufuk_y + int((yukseklik - ufuk_y) * ((j / 5) ** 1.6))
-        draw.line([(0, yy), (genislik, yy)], fill=(c1[0], c1[1], c1[2], 30), width=1)
+    # Alt perspektif çizgisi ve slogan
+    ufuk_y = int(yukseklik * 0.78) if not dikey else int(yukseklik * 0.80)
+    draw.line([(int(genislik * 0.15), ufuk_y), (int(genislik * 0.85), ufuk_y)], fill=(c1[0], c1[1], c1[2], 120), width=2)
 
-    slogan_font = font_yukle(max(16, int(min(genislik, yukseklik) * 0.022)))
-    slogan_y = int(yukseklik * 0.84) if yukseklik > genislik else int(yukseklik * 0.91)
+    slogan_font = font_yukle(max(15, int(min(genislik, yukseklik) * 0.020)))
+    slogan_y = int(yukseklik * 0.84) if dikey else int(yukseklik * 0.91)
     bbox = draw.textbbox((0, 0), tema["slogan"], font=slogan_font)
     tw = bbox[2] - bbox[0]
-    draw.text(((genislik - tw) // 2, slogan_y), tema["slogan"], font=slogan_font, fill=(235, 240, 255, 190))
+    draw.text(((genislik - tw) // 2 + 2, slogan_y + 2), tema["slogan"], font=slogan_font, fill=(0, 0, 0, 200))
+    draw.text(((genislik - tw) // 2, slogan_y), tema["slogan"], font=slogan_font, fill=(240, 245, 255, 215))
 
+    # Şarkı İsmi Yerleşimi (Örnek görseldeki gibi sol tarafta veya Shorts'ta üstte)
+    if sarki_ismi:
+        if not dikey:
+            cok_satirli_baslik_ciz(
+                draw, sarki_ismi,
+                x=int(genislik * 0.045),
+                y=int(yukseklik * 0.46),
+                max_genislik=int(genislik * 0.25),
+                max_boyut=int(yukseklik * 0.068),
+                hiza="left"
+            )
+        else:
+            cok_satirli_baslik_ciz(
+                draw, sarki_ismi,
+                x=genislik // 2,
+                y=int(yukseklik * 0.15),
+                max_genislik=int(genislik * 0.84),
+                max_boyut=int(genislik * 0.072),
+                hiza="center"
+            )
+
+    # Sol Alt Marka Logosu (logo.png)
     if os.path.exists("logo.png"):
         logo = Image.open("logo.png").convert("RGBA")
         lw = int(genislik * 0.13)
         lh = int(logo.height * (lw / logo.width))
         logo = logo.resize((lw, lh), Image.LANCZOS)
         sol_x = int(genislik * 0.03)
-        alt_y = yukseklik - lh - (int(yukseklik * 0.17) if yukseklik > genislik else int(yukseklik * 0.04))
+        alt_y = yukseklik - lh - (int(yukseklik * 0.17) if dikey else int(yukseklik * 0.04))
         img.paste(logo, (sol_x, alt_y), logo)
 
     return img
@@ -162,7 +262,7 @@ def merkez_amblem_ciz(draw, cx, cy, yaricap):
     draw.text((cx - (b2[2] - b2[0]) // 2, cy + yaricap * 0.48), t2, font=f_alt, fill=(210, 225, 245, 220))
 
 # 8. RİTME DUYARLI DAİRESEL MUSIC VISUALIZER ÜRETİCİ
-def visualizer_video_olustur(ses_yolu, cikis_mp4, genislik=1280, yukseklik=720, baslangic=None, sure=None):
+def visualizer_video_olustur(ses_yolu, cikis_mp4, genislik=1280, yukseklik=720, baslangic=None, sure=None, kapak_yolu=None, sarki_ismi=""):
     fps = 30
     temp_wav = "render_ses.wav"
     kesim_cmd = ["ffmpeg", "-y"]
@@ -177,7 +277,7 @@ def visualizer_video_olustur(ses_yolu, cikis_mp4, genislik=1280, yukseklik=720, 
     ornek_per_kare = int(sr / fps)
 
     tema = random.choice(TEMALAR)
-    bg_img = arka_plan_hazirla(genislik, yukseklik, tema)
+    bg_img = arka_plan_hazirla(genislik, yukseklik, tema, kapak_yolu=kapak_yolu, sarki_ismi=sarki_ismi)
     cx, cy = genislik // 2, int(yukseklik * 0.46)
     temel_r = int(min(genislik, yukseklik) * 0.21)
     max_bar = int(min(genislik, yukseklik) * 0.16)
@@ -265,18 +365,40 @@ def visualizer_video_olustur(ses_yolu, cikis_mp4, genislik=1280, yukseklik=720, 
     proc.stdin.close()
     proc.wait()
 
-# 9. EN COŞKULU 30 SANİYELİK NAKARATI BULMA
-def en_iyi_nakarat_bul(ses_yolu):
+# 9. TEKRARSIZ EN COŞKULU 30 SANİYELİK NAKARAT KESİTLERİNİ BULMA
+def tekrarsiz_nakarat_sec(ses_yolu, kullanilan_kesitler, sure=30):
     subprocess.run(["ffmpeg", "-y", "-i", ses_yolu, "-ac", "1", "-ar", "16000", "analiz.wav"], check=True)
     sr, data = wavfile.read("analiz.wav")
     data = data.astype(np.float32)
-    pencere = sr * 30
-    if len(data) <= pencere:
-        return 0
-    enerji = np.convolve(data**2, np.ones(pencere), mode="valid")
-    return int(np.argmax(enerji) / sr)
+    toplam_sn = int(len(data) / sr)
+    if toplam_sn <= sure + 5:
+        return 0, []
 
-# 10. YOUTUBE'A YÜKLEME
+    adaylar = []
+    # İlk 8 saniye introyu atlayıp 10'ar saniyelik adımlarla enerji ölç
+    for bas in range(8, toplam_sn - sure, 10):
+        parca = data[bas * sr : (bas + sure) * sr]
+        enerji = float(np.mean(parca ** 2))
+        adaylar.append((enerji, bas))
+
+    adaylar.sort(reverse=True, key=lambda x: x[0])
+
+    # Birbirine 25 saniyeden yakın olmayan en enerjik bölgeleri listele
+    farkli_bolgeler = []
+    for _, sn in adaylar:
+        if all(abs(sn - mevcut) >= 25 for mevcut in farkli_bolgeler):
+            farkli_bolgeler.append(sn)
+
+    # Daha önce kullanılmamış en yüksek enerjili kesiti seç
+    for sn in farkli_bolgeler:
+        if all(abs(sn - kul) >= 20 for kul in kullanilan_kesitler):
+            return sn, kullanilan_kesitler + [sn]
+
+    # Tüm nakaratlar kullanıldıysa sıfırla ve en güçlüsünden yeniden başla
+    ilk = farkli_bolgeler[0] if farkli_bolgeler else 10
+    return ilk, [ilk]
+
+# 10. YOUTUBE'A YÜKLEME (Yüklenen Video ID'sini döndürür)
 def youtube_yukle(dosya_yolu, baslik, aciklama, etiketler):
     body = {
         "snippet": {
@@ -289,37 +411,87 @@ def youtube_yukle(dosya_yolu, baslik, aciklama, etiketler):
     }
     media = MediaFileUpload(dosya_yolu, chunksize=-1, resumable=True)
     req = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
-    req.execute()
+    resp = req.execute()
+    return resp["id"]
 
 # ANA ÇALIŞMA AKIŞI
-fid, isim, yerel_dosya = drive_sarki_indir()
-if fid:
-    uzanti = os.path.splitext(yerel_dosya)[1].lower()
+durum = durum_yukle()
 
-    # DURUM A: DOĞRUDAN MP4 VİDEO DOSYASI İSE OLDUĞU GİBİ PAYLAŞ
-    if uzanti == ".mp4":
-        if GOREV == "uzun":
-            aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "uzun")
-            youtube_yukle(yerel_dosya, f"{isim} | YinarktiveMusic", aciklama, etiketler)
-            drive.files().delete(fileId=fid).execute()
-            print(f"Hazır MP4 video olduğu gibi yayınlandı ve Drive'dan silindi: {isim}")
-        elif GOREV == "shorts":
-            aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "shorts")
-            youtube_yukle(yerel_dosya, f"{isim} #Shorts", aciklama, etiketler)
-            print(f"Hazır MP4 video Shorts olarak olduğu gibi yayınlandı: {isim}")
-
-    # DURUM B: SES DOSYASI (MP3, WAV VB.) İSE VISUALIZER + LOGO ÜRET VE PAYLAŞ
+if GOREV == "uzun":
+    dosya, isim, kapak_id = drive_siradaki_sarkiyi_bul(durum)
+    if not dosya:
+        print("Drive klasöründe henüz paylaşılmamış yeni şarkı bulunamadı.")
     else:
-        if GOREV == "uzun":
-            aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "uzun")
-            visualizer_video_olustur(yerel_dosya, "tam_video.mp4", genislik=1280, yukseklik=720)
-            youtube_yukle("tam_video.mp4", f"{isim} | YinarktiveMusic", aciklama, etiketler)
-            drive.files().delete(fileId=fid).execute()
-            print(f"Ses dosyasından tam video üretildi ve Drive'dan silindi: {isim}")
-        elif GOREV == "shorts":
-            aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "shorts")
-            baslangic = en_iyi_nakarat_bul(yerel_dosya)
-            visualizer_video_olustur(yerel_dosya, "shorts_video.mp4", genislik=720, yukseklik=1280, baslangic=baslangic, sure=30)
-            youtube_yukle("shorts_video.mp4", f"{isim} #Shorts", aciklama, etiketler)
-            print(f"Ses dosyasından nakarat Shorts üretildi: {isim}")
-    
+        uzanti = os.path.splitext(dosya["name"])[1].lower() or ".mp3"
+        yerel_dosya = f"kaynak{uzanti}"
+        dosya_indir(dosya["id"], yerel_dosya)
+
+        kapak_yolu = None
+        if kapak_id:
+            kapak_yolu = "kapak.png"
+            dosya_indir(kapak_id, kapak_yolu)
+
+        aciklama, etiketler = aciklama_ve_etiket_olustur(isim, "uzun")
+
+        if uzanti == ".mp4":
+            vid_id = youtube_yukle(yerel_dosya, f"{isim} | YinarktiveMusic", aciklama, etiketler)
+        else:
+            visualizer_video_olustur(
+                yerel_dosya, "tam_video.mp4",
+                genislik=1280, yukseklik=720,
+                kapak_yolu=kapak_yolu, sarki_ismi=isim
+            )
+            vid_id = youtube_yukle("tam_video.mp4", f"{isim} | YinarktiveMusic", aciklama, etiketler)
+
+        # Yeni paylaşılan videoyu aktif kaynak yap ve Shorts kesit sayacını sıfırla
+        durum["paylasilan_idleri"].append(dosya["id"])
+        durum["aktif_dosya_id"] = dosya["id"]
+        durum["aktif_kapak_id"] = kapak_id
+        durum["aktif_isim"] = isim
+        durum["aktif_uzanti"] = uzanti
+        durum["son_uzun_video_id"] = vid_id
+        durum["kullanilan_kesitler"] = []
+        durum_kaydet(durum)
+        print(f"Uzun video yayınlandı ({vid_id}) ve aktif kaynak olarak kaydedildi: {isim}")
+
+elif GOREV == "shorts":
+    if not durum.get("aktif_dosya_id"):
+        print("Henüz yayınlanmış aktif bir uzun video bulunmuyor. Önce 'uzun' görevi çalıştırılmalı.")
+    else:
+        isim = durum["aktif_isim"]
+        uzanti = durum.get("aktif_uzanti", ".mp3")
+        yerel_dosya = f"kaynak{uzanti}"
+        dosya_indir(durum["aktif_dosya_id"], yerel_dosya)
+
+        kapak_yolu = None
+        if durum.get("aktif_kapak_id"):
+            kapak_yolu = "kapak.png"
+            dosya_indir(durum["aktif_kapak_id"], kapak_yolu)
+
+        baslangic, guncel_kesitler = tekrarsiz_nakarat_sec(
+            yerel_dosya,
+            durum.get("kullanilan_kesitler", []),
+            sure=30
+        )
+
+        aciklama, etiketler = aciklama_ve_etiket_olustur(
+            isim, "shorts", uzun_video_id=durum.get("son_uzun_video_id", "")
+        )
+
+        if uzanti == ".mp4":
+            subprocess.run(
+                ["ffmpeg", "-y", "-ss", str(baslangic), "-t", "30", "-i", yerel_dosya, "-c", "copy", "shorts_video.mp4"],
+                check=True
+            )
+        else:
+            visualizer_video_olustur(
+                yerel_dosya, "shorts_video.mp4",
+                genislik=720, yukseklik=1280,
+                baslangic=baslangic, sure=30,
+                kapak_yolu=kapak_yolu, sarki_ismi=isim
+            )
+
+        shorts_id = youtube_yukle("shorts_video.mp4", f"{isim} #Shorts", aciklama, etiketler)
+        durum["kullanilan_kesitler"] = guncel_kesitler
+        durum_kaydet(durum)
+        print(f"Tekrarsız Shorts yayınlandı ({baslangic}. saniyeden itibaren - {shorts_id}): {isim}")
